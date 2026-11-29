@@ -90,7 +90,14 @@ extern "C" {
 //Firmware Memory Locations
 /*************************************/
 // Factory Values
-#define factorysectoradr 0x5800 //22528 - 23551
+#ifdef ONLYKEY_SIM
+// Simulator: flash is a file mapped at SIM_FLASH_BASE (see onlykey-simulator/include/sim_flash.h)
+#include "sim_flash.h"
+#define OK_FLASH_ADR(a) (SIM_FLASH_BASE + (a))
+#else
+#define OK_FLASH_ADR(a) (a)
+#endif
+#define factorysectoradr OK_FLASH_ADR(0x5800) //22528 - 23551
 // Encrypted Values
 #define enckeysectoradr (factorysectoradr + 512) //23552 - 24575
 // Crypto Split Sundae keys
@@ -102,13 +109,13 @@ extern "C" {
 #define certified_hw (uint8_t *)(enckeysectoradr + 432)
 // Start of firmware
 // 0x0000_6060 - 0x0003_A05F used for firmware (13 blocks of 16384 = 212992 bytes max size fw)
-#define fwstartadr 0x6060
+#define fwstartadr OK_FLASH_ADR(0x6060)
 // Start of flash storage
 // 0x0003_A800 - 0x0003_FFFF used for data storage 22528 bytes (11 sectors)
 // Note: 1st free flash sector get wiped by bootloader on firmware load so can only be used for temp data
-#define flashstorestart 0x3A800
+#define flashstorestart OK_FLASH_ADR(0x3A800)
 // End of flash storage
-#define flashend 0x3FFFF
+#define flashend OK_FLASH_ADR(0x3FFFF)
 /*************************************/
 //Hardware CPU Restart
 /*************************************/
@@ -116,7 +123,11 @@ extern "C" {
 #define CPU_RESTART_VAL 0x5FA0004
 // Restart device. The reset request takes effect a few cycles after the
 // store, and callers rely on nothing after CPU_RESTART() running.
-#if defined(__arm__)
+#if defined(ONLYKEY_SIM)
+#define CPU_RESTART() sim_cpu_restart()
+void sim_cpu_restart(void) __attribute__((noreturn));
+int sim_take_button_press(int *button, int *duration);
+#elif defined(__arm__)
 #define CPU_RESTART() do { \
         __asm__ volatile("dsb" ::: "memory"); \
         *CPU_RESTART_ADDR = CPU_RESTART_VAL; \

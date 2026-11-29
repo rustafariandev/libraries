@@ -27,6 +27,10 @@
 #include "Arduino.h"
 #include "SoftTimer.h"
 
+#ifdef ONLYKEY_SIM
+void sim_softtimer_idle(Task *tasks);
+#endif
+
 /**
  * The main loop is implemented here. You do not ever need to call implement this function
  * if you think in event driven programing.
@@ -125,6 +129,9 @@ void SoftTimerClass::run() {
       this->testAndCall(task);
       task = task->nextTask;
     }
+#ifdef ONLYKEY_SIM
+    sim_softtimer_idle(this->_tasks); // sleep until the next task is due
+#endif
   }
 }
 

@@ -2478,6 +2478,17 @@ int touch_sense_loop() {
     }
 #endif
 
+#ifdef ONLYKEY_SIM
+    // Simulator: button presses typed on the simulator console.
+    if (key_press == 0) {
+        int sim_button, sim_duration;
+        if (sim_take_button_press(&sim_button, &sim_duration)) {
+            button_selected = sim_button;
+            key_press = sim_duration;
+        }
+    }
+#endif
+
     if ((key_press > 0) && (key_off > 2)) {
         if (onlykeyhw == OK_HW_DUO && button_3_on) {
             button_selected = '3';
