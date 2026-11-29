@@ -708,7 +708,7 @@ void okcrypto_rsasign(uint8_t *buffer) {
 }
 
 void okcrypto_rsadecrypt(uint8_t *buffer) {
-    unsigned int plaintext_len = 0;
+    size_t plaintext_len = 0;
     if (!CRYPTO_AUTH) {
         process_packets(buffer, 0, 0);
         pending_operation = OKDECRYPT_ERR_USER_ACTION_PENDING;
@@ -1545,7 +1545,7 @@ cleanup:
     }
 }
 
-int rsa_decrypt(unsigned int *olen, const uint8_t *in, uint8_t *out) {
+int rsa_decrypt(size_t *olen, const uint8_t *in, uint8_t *out) {
     mbedtls_mpi P1, Q1, H;
     int ret = 0;
     static mbedtls_rsa_context rsa;

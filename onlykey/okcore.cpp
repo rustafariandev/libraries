@@ -6810,7 +6810,7 @@ void RESTORE(uint8_t *buffer) {
                 memset(temp, 0, sizeof(temp));
             }
         } else if (slot <= 4) {
-            unsigned int len = 0;
+            size_t len = 0;
             okcore_flashget_RSA(slot);
             if (type != large_temp[offset] || type < 1 || type > 4 || offset < (unsigned int)(type * 128)) {
                 restore_abort(large_temp, "Error key type used for backup does not match");
